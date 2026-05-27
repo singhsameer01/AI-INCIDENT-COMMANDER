@@ -1,0 +1,165 @@
+spring:
+  application:
+    name: ai-orchestrator-service
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/incident_commander?currentSchema=ai_orchestrator
+    username: ${POSTGRES_USER:ic_user}
+    password: ${POSTGRES_PASSWORD:ic_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+      pool-name: AiOrchestratorPool
+      leak-detection-threshold: 60000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ai_orchestrator
+    show-sql: false
+
+  flyway:
+    schemas: ai_orchestrator
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: ai-orchestrator-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.incidentcommander.*"
+      auto-offset-reset: earliest
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:sk-placeholder}
+      chat:
+        options:
+          model: gpt-4o
+          temperature: 0.1
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:placeholder}
+      chat:
+        options:
+          model: claude-sonnet-4-6
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1536
+        initialize-schema: true
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 8084
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    kafka:
+      enabled: true
+    redis:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+
+external:
+  loki:
+    url: http://localhost:3100
+  prometheus:
+    url: http://localhost:9090
+  jaeger:
+    url: http://localhost:16686
+
+ai:
+  model:
+    fallback:
+      enabled: false
+
+logging:
+  level:
+    com.incidentcommander.ai: INFO
+    org.springframework.ai: WARN
+    org.springframework.kafka: WARN
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+    instances:
+      LogsCircuitBreaker:
+        base-config: default
+      MetricsCircuitBreaker:
+        base-config: default
+      TracesCircuitBreaker:
+        base-config: default
+      KafkaHealthCircuitBreaker:
+        base-config: default
+      K8sEventsCircuitBreaker:
+        base-config: default
+      RemediationCircuitBreaker:
+        base-config: default
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 1s
+        exponential-backoff-multiplier: 2
+    instances:
+      aiAnalysisRetry:
+        base-config: default
+        max-attempts: 3
+  bulkhead:
+    configs:
+      default:
+        max-concurrent-calls: 10
+    instances:
+      aiAnalysisBulkhead:
+        base-config: default
+        max-concurrent-calls: 5
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true

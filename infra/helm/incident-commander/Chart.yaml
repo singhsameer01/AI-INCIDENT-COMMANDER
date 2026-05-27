@@ -1,0 +1,13 @@
+apiVersion: v2
+name: incident-commander
+description: AI-powered incident investigation and remediation platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0-SNAPSHOT"
+keywords:
+  - incident-management
+  - ai
+  - kubernetes
+maintainers:
+  - name: Platform Team
+    email: platform@incidentcommander.com

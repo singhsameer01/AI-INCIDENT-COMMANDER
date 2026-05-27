@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Incident Detected</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { background: white; padding: 20px; border-radius: 6px; max-width: 600px; }
+        .header { background-color: #d9534f; color: white; padding: 10px 20px; border-radius: 4px; }
+        .field { margin: 8px 0; }
+        .label { font-weight: bold; color: #555; }
+        .footer { margin-top: 20px; font-size: 12px; color: #999; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Incident Detected</h1>
+    </div>
+    <div class="field">
+        <span class="label">Title:</span>
+        <span th:text="${title}">Title</span>
+    </div>
+    <div class="field">
+        <span class="label">Message:</span>
+        <p th:text="${message}">Message</p>
+    </div>
+    <div class="field">
+        <span class="label">Incident ID:</span>
+        <span th:text="${incidentId}">ID</span>
+    </div>
+    <div class="field">
+        <span class="label">Severity:</span>
+        <span th:text="${severity}">P1</span>
+    </div>
+    <div class="footer">
+        AI Incident Commander &mdash; automated notification
+    </div>
+</div>
+</body>
+</html>

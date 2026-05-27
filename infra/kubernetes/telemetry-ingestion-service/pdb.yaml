@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: telemetry-ingestion-service-pdb
+  namespace: incident-commander
+  labels:
+    app: telemetry-ingestion-service
+    app.kubernetes.io/name: telemetry-ingestion-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: telemetry-ingestion-service

@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-ingestion-service
+  namespace: incident-commander
+  labels:
+    app: telemetry-ingestion-service
+    app.kubernetes.io/name: telemetry-ingestion-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: telemetry-ingestion-service
+  template:
+    metadata:
+      labels:
+        app: telemetry-ingestion-service
+        app.kubernetes.io/name: telemetry-ingestion-service
+        app.kubernetes.io/part-of: incident-commander
+    spec:
+      serviceAccountName: telemetry-ingestion-service-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        readOnlyRootFilesystem: true
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: telemetry-ingestion-service
+          image: incident-commander/telemetry-ingestion-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8081
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          envFrom:
+            - configMapRef:
+                name: telemetry-ingestion-service-config
+            - secretRef:
+                name: telemetry-ingestion-service-secret
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

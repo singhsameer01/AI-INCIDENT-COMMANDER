@@ -1,0 +1,48 @@
+{{- if .Values.autoscaling.enabled }}
+{{- $services := dict
+  "api-gateway" .Values.services.apiGateway
+  "telemetry-ingestion-service" .Values.services.telemetryIngestion
+  "incident-analysis-service" .Values.services.incidentAnalysis
+  "remediation-service" .Values.services.remediationService
+  "ai-orchestrator-service" .Values.services.aiOrchestrator
+  "audit-service" .Values.services.auditService
+  "notification-service" .Values.services.notificationService
+  "auth-service" .Values.services.authService
+-}}
+{{- range $name, $svc := $services }}
+{{- if $svc.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}-hpa
+  namespace: {{ $.Values.global.namespace }}
+  labels:
+    app: {{ $name }}
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/part-of: incident-commander
+    helm.sh/chart: {{ include "incident-commander.chart" $ }}
+    app.kubernetes.io/managed-by: {{ $.Release.Service }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $name }}
+  minReplicas: {{ $.Values.autoscaling.minReplicas }}
+  maxReplicas: {{ $.Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $.Values.autoscaling.targetCPUUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+{{- end }}
+{{- end }}
+{{- end }}

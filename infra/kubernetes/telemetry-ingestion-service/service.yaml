@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: telemetry-ingestion-service
+  namespace: incident-commander
+  labels:
+    app: telemetry-ingestion-service
+    app.kubernetes.io/name: telemetry-ingestion-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  type: ClusterIP
+  selector:
+    app: telemetry-ingestion-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8081
+      protocol: TCP

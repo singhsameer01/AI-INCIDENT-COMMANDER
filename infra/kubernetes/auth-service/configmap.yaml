@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: incident-commander
+  labels:
+    app: auth-service
+    app.kubernetes.io/name: auth-service
+    app.kubernetes.io/part-of: incident-commander
+data:
+  SPRING_PROFILES_ACTIVE: "kubernetes"
+  POSTGRES_HOST: "postgres.incident-commander.svc.cluster.local"
+  REDIS_HOST: "redis.incident-commander.svc.cluster.local"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.kafka.svc.cluster.local:9092"
+  SERVICE_NAME: "auth-service"

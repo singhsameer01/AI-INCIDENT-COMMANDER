@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: audit-service-pdb
+  namespace: incident-commander
+  labels:
+    app: audit-service
+    app.kubernetes.io/name: audit-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: audit-service

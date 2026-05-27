@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: incident-analysis-service-pdb
+  namespace: incident-commander
+  labels:
+    app: incident-analysis-service
+    app.kubernetes.io/name: incident-analysis-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: incident-analysis-service

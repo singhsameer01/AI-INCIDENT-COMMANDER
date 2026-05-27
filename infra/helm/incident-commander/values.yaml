@@ -1,0 +1,104 @@
+global:
+  imageRegistry: incident-commander
+  imageTag: latest
+  imagePullPolicy: IfNotPresent
+  namespace: incident-commander
+
+services:
+  apiGateway:
+    enabled: true
+    replicaCount: 2
+    port: 8080
+    image: api-gateway
+    resources:
+      requests: { cpu: "100m", memory: "256Mi" }
+      limits: { cpu: "500m", memory: "512Mi" }
+  telemetryIngestion:
+    enabled: true
+    replicaCount: 3
+    port: 8081
+    image: telemetry-ingestion-service
+    resources:
+      requests: { cpu: "200m", memory: "512Mi" }
+      limits: { cpu: "1000m", memory: "1Gi" }
+  incidentAnalysis:
+    enabled: true
+    replicaCount: 2
+    port: 8082
+    image: incident-analysis-service
+    resources:
+      requests: { cpu: "200m", memory: "512Mi" }
+      limits: { cpu: "1000m", memory: "1Gi" }
+  remediationService:
+    enabled: true
+    replicaCount: 2
+    port: 8083
+    image: remediation-service
+    resources:
+      requests: { cpu: "100m", memory: "256Mi" }
+      limits: { cpu: "500m", memory: "512Mi" }
+  aiOrchestrator:
+    enabled: true
+    replicaCount: 2
+    port: 8084
+    image: ai-orchestrator-service
+    resources:
+      requests: { cpu: "500m", memory: "1Gi" }
+      limits: { cpu: "2000m", memory: "2Gi" }
+  auditService:
+    enabled: true
+    replicaCount: 2
+    port: 8085
+    image: audit-service
+    resources:
+      requests: { cpu: "100m", memory: "256Mi" }
+      limits: { cpu: "500m", memory: "512Mi" }
+  notificationService:
+    enabled: true
+    replicaCount: 2
+    port: 8086
+    image: notification-service
+    resources:
+      requests: { cpu: "100m", memory: "256Mi" }
+      limits: { cpu: "500m", memory: "512Mi" }
+  authService:
+    enabled: true
+    replicaCount: 2
+    port: 8087
+    image: auth-service
+    resources:
+      requests: { cpu: "200m", memory: "512Mi" }
+      limits: { cpu: "1000m", memory: "1Gi" }
+
+postgresql:
+  host: postgres.incident-commander.svc.cluster.local
+  port: 5432
+  database: incident_commander
+  username: ic_user
+
+redis:
+  host: redis.incident-commander.svc.cluster.local
+  port: 6379
+
+kafka:
+  bootstrapServers: kafka.kafka.svc.cluster.local:9092
+
+keycloak:
+  url: http://keycloak.incident-commander.svc.cluster.local:8080
+
+ingress:
+  enabled: true
+  className: nginx
+  host: incident-commander.local
+  tls:
+    enabled: false
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

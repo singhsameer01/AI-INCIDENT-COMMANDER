@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ai-orchestrator-service-pdb
+  namespace: incident-commander
+  labels:
+    app: ai-orchestrator-service
+    app.kubernetes.io/name: ai-orchestrator-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ai-orchestrator-service

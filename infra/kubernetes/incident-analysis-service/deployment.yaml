@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-analysis-service
+  namespace: incident-commander
+  labels:
+    app: incident-analysis-service
+    app.kubernetes.io/name: incident-analysis-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: incident-analysis-service
+  template:
+    metadata:
+      labels:
+        app: incident-analysis-service
+        app.kubernetes.io/name: incident-analysis-service
+        app.kubernetes.io/part-of: incident-commander
+    spec:
+      serviceAccountName: incident-analysis-service-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        readOnlyRootFilesystem: true
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: incident-analysis-service
+          image: incident-commander/incident-analysis-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8082
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8082
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          envFrom:
+            - configMapRef:
+                name: incident-analysis-service-config
+            - secretRef:
+                name: incident-analysis-service-secret
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

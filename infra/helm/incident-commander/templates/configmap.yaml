@@ -1,0 +1,32 @@
+{{- $services := dict
+  "api-gateway" .Values.services.apiGateway
+  "telemetry-ingestion-service" .Values.services.telemetryIngestion
+  "incident-analysis-service" .Values.services.incidentAnalysis
+  "remediation-service" .Values.services.remediationService
+  "ai-orchestrator-service" .Values.services.aiOrchestrator
+  "audit-service" .Values.services.auditService
+  "notification-service" .Values.services.notificationService
+  "auth-service" .Values.services.authService
+-}}
+{{- range $name, $svc := $services }}
+{{- if $svc.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-config
+  namespace: {{ $.Values.global.namespace }}
+  labels:
+    app: {{ $name }}
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/part-of: incident-commander
+    helm.sh/chart: {{ include "incident-commander.chart" $ }}
+    app.kubernetes.io/managed-by: {{ $.Release.Service }}
+data:
+  SPRING_PROFILES_ACTIVE: "kubernetes"
+  POSTGRES_HOST: {{ $.Values.postgresql.host | quote }}
+  REDIS_HOST: {{ $.Values.redis.host | quote }}
+  KAFKA_BOOTSTRAP_SERVERS: {{ $.Values.kafka.bootstrapServers | quote }}
+  SERVICE_NAME: {{ $name | quote }}
+{{- end }}
+{{- end }}

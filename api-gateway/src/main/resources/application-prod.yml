@@ -1,0 +1,13 @@
+spring:
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - "https://incident-commander.yourdomain.com"
+
+logging:
+  level:
+    com.incidentcommander: WARN
+    org.springframework.cloud.gateway: WARN

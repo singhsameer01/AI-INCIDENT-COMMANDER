@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: remediation-service-pdb
+  namespace: incident-commander
+  labels:
+    app: remediation-service
+    app.kubernetes.io/name: remediation-service
+    app.kubernetes.io/part-of: incident-commander
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: remediation-service

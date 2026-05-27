@@ -1,0 +1,23 @@
+global:
+  imageTag: "latest"
+
+services:
+  apiGateway:
+    replicaCount: 1
+  telemetryIngestion:
+    replicaCount: 1
+  incidentAnalysis:
+    replicaCount: 1
+  aiOrchestrator:
+    replicaCount: 1
+  remediationService:
+    replicaCount: 1
+  auditService:
+    replicaCount: 1
+  notificationService:
+    replicaCount: 1
+  authService:
+    replicaCount: 1
+
+ingress:
+  host: incident-commander-staging.yourdomain.com

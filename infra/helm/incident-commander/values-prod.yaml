@@ -1,0 +1,21 @@
+global:
+  imageTag: "1.0.0"
+
+services:
+  apiGateway:
+    replicaCount: 3
+  telemetryIngestion:
+    replicaCount: 5
+  incidentAnalysis:
+    replicaCount: 3
+  aiOrchestrator:
+    replicaCount: 3
+    resources:
+      requests: { cpu: "1000m", memory: "2Gi" }
+      limits: { cpu: "4000m", memory: "4Gi" }
+
+ingress:
+  host: incident-commander.yourdomain.com
+  tls:
+    enabled: true
+    secretName: incident-commander-tls
